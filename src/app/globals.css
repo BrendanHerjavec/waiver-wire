@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   Waiver Wire design tokens.
+   Broadcast-graphic feel: one deep surface, one hot accent, generous
+   negative space. Every token has a dark-scheme counterpart so the app
+   is legible whichever way the browser is set.
+   ===================================================================== */
+
+:root {
+  --bg:            #f4f5f8;
+  --bg-grid:       #e5e7ee;
+  --surface:       #ffffff;
+  --surface-2:     #f8f9fc;
+  --surface-sunk:  #eceef4;
+  --border:        #d9dce6;
+  --border-strong: #b9bece;
+
+  --text:          #10131c;
+  --text-muted:    #5b6175;
+  --text-faint:    #8b91a4;
+
+  --accent:        #1447e6;   /* on the clock, primary actions */
+  --accent-ink:    #ffffff;
+  --accent-soft:   #e5ecff;
+
+  --live:          #d11a2a;   /* the clock, the LIVE dot */
+  --urgent:        #b91c1c;
+
+  --good:          #067a4e;
+  --warn:          #b45309;
+
+  --fit-rail:      #e3e6ef;
+  --fit-tick:      #c7ccdb;
+
+  --shadow-card:   0 1px 2px rgb(16 19 28 / 0.06), 0 8px 24px -12px rgb(16 19 28 / 0.18);
+  --shadow-lift:   0 2px 4px rgb(16 19 28 / 0.08), 0 18px 40px -18px rgb(16 19 28 / 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:            #080a10;
+    --bg-grid:       #12151f;
+    --surface:       #141824;
+    --surface-2:     #1a1f2e;
+    --surface-sunk:  #0e111a;
+    --border:        #262c3d;
+    --border-strong: #3a4257;
+
+    --text:          #eef1f8;
+    --text-muted:    #9aa2b8;
+    --text-faint:    #6c7489;
+
+    --accent:        #5b8dff;
+    --accent-ink:    #06090f;
+    --accent-soft:   #1a2444;
+
+    --live:          #ff4d5e;
+    --urgent:        #ff6b78;
+
+    --good:          #34d399;
+    --warn:          #fbbf24;
+
+    --fit-rail:      #232939;
+    --fit-tick:      #39415a;
+
+    --shadow-card:   0 1px 2px rgb(0 0 0 / 0.5), 0 10px 30px -14px rgb(0 0 0 / 0.7);
+    --shadow-lift:   0 2px 6px rgb(0 0 0 / 0.55), 0 24px 50px -20px rgb(0 0 0 / 0.85);
+  }
+}
+
+@theme inline {
+  --color-bg:            var(--bg);
+  --color-surface:       var(--surface);
+  --color-surface-2:     var(--surface-2);
+  --color-surface-sunk:  var(--surface-sunk);
+  --color-border:        var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text:          var(--text);
+  --color-text-muted:    var(--text-muted);
+  --color-text-faint:    var(--text-faint);
+  --color-accent:        var(--accent);
+  --color-accent-ink:    var(--accent-ink);
+  --color-accent-soft:   var(--accent-soft);
+  --color-live:          var(--live);
+  --color-good:          var(--good);
+  --color-warn:          var(--warn);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Broadcast backdrop: a faint pitch-marking grid behind everything. */
+.ww-backdrop {
+  background-image:
+    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center;
+}
+
+/* Numerals that line up in a column: clocks, pick numbers, fit values. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* The fit ramp is authored for the light surface; lift it on the dark one. */
+@media (prefers-color-scheme: dark) {
+  .ww-fit-band {
+    filter: saturate(1.12) brightness(1.22);
+  }
+}
+
+@keyframes ww-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+.ww-pulse { animation: ww-pulse 1.4s ease-in-out infinite; }
+
+@keyframes ww-slam {
+  0%   { transform: scale(1.06); opacity: 0; }
+  60%  { transform: scale(0.99); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.ww-slam { animation: ww-slam 260ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+@keyframes ww-rise {
+  from { transform: translateY(6px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+.ww-rise { animation: ww-rise 320ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-pulse, .ww-slam, .ww-rise { animation: none !important; }
+}
