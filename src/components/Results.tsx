@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { FitBand } from "./FitBand";
+import { ProspectSprite } from "./ProspectSprite";
+import { ScoutSheet } from "./ScoutSheet";
 import { IconBot } from "./Icons";
 import { buildCsv } from "@/lib/csv";
 import { leadsByRep, undrafted } from "@/lib/draft";
@@ -18,6 +20,7 @@ export function Results({
 }) {
   const { session, reps, picks, commentary } = state;
   const left = useMemo(() => undrafted(state), [state]);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const download = () => {
     const blob = new Blob([buildCsv(state)], {
@@ -56,15 +59,39 @@ export function Results({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={download}
-          className="rounded-lg px-5 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-transform hover:-translate-y-0.5"
-          style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
-        >
-          Export CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {meId && (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="rounded-lg px-5 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-transform hover:-translate-y-0.5"
+              style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+            >
+              Your scout sheet
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={download}
+            className="rounded-lg px-5 py-3 text-[12px] font-bold uppercase tracking-[0.12em] transition-transform hover:-translate-y-0.5"
+            style={{
+              background: "var(--surface)",
+              color: "var(--text)",
+              border: "1px solid var(--border-strong)",
+            }}
+          >
+            Export CSV
+          </button>
+        </div>
       </header>
+
+      {sheetOpen && meId && (
+        <ScoutSheet
+          state={state}
+          repId={meId}
+          onClose={() => setSheetOpen(false)}
+        />
+      )}
 
       {/* who took what */}
       <section
@@ -134,33 +161,41 @@ export function Results({
                   </li>
                 )}
                 {mine.map((l) => (
-                  <li key={l.id} className="px-3.5 py-2.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-bold">
-                        {l.company}
-                      </span>
-                      <span
-                        className="tnum shrink-0 text-[10px] font-semibold"
-                        style={{ color: "var(--text-faint)" }}
+                  <li key={l.id} className="flex gap-2.5 px-3.5 py-2.5">
+                    {/* The roster, wearing this rep's colours. */}
+                    <ProspectSprite
+                      seed={l.company}
+                      cell={1.35}
+                      jersey={rep.color}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-[12.5px] font-bold">
+                          {l.company}
+                        </span>
+                        <span
+                          className="tnum shrink-0 text-[10px] font-semibold"
+                          style={{ color: "var(--text-faint)" }}
+                        >
+                          #{l.claimed_at_pick}
+                        </span>
+                      </div>
+                      <div className="mt-1.5">
+                        <FitBand
+                          low={l.fit_low}
+                          high={l.fit_high}
+                          size="sm"
+                          ticks={false}
+                        />
+                      </div>
+                      <p
+                        className="tnum mt-1 text-[10.5px]"
+                        style={{ color: "var(--text-muted)" }}
                       >
-                        #{l.claimed_at_pick}
-                      </span>
+                        {l.fit_low}–{l.fit_high} · {l.seats.toLocaleString()} seats ·{" "}
+                        {l.industry}
+                      </p>
                     </div>
-                    <div className="mt-1.5">
-                      <FitBand
-                        low={l.fit_low}
-                        high={l.fit_high}
-                        size="sm"
-                        ticks={false}
-                      />
-                    </div>
-                    <p
-                      className="tnum mt-1 text-[10.5px]"
-                      style={{ color: "var(--text-muted)" }}
-                    >
-                      {l.fit_low}–{l.fit_high} · {l.seats.toLocaleString()} seats ·{" "}
-                      {l.industry}
-                    </p>
                   </li>
                 ))}
               </ul>

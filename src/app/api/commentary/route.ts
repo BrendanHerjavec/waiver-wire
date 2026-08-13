@@ -123,6 +123,8 @@ export async function POST(req: Request) {
     wasAuto: pick.was_auto,
     remaining,
     round,
+    pickNumber,
+    totalPicks: session.rounds * session.roster_size,
   });
 
   const apiKey = process.env.ANTHROPIC_API_KEY;

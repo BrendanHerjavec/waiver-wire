@@ -8,7 +8,7 @@ import { Results } from "./Results";
 import { RoomHeader } from "./RoomHeader";
 import { DEMO_CODE, useLocalDraft } from "@/lib/localDraft";
 import { primeAudio } from "@/lib/sound";
-import { resetAnnouncer } from "@/lib/speech";
+import { resetAnnouncer, stopAnnouncing } from "@/lib/speech";
 import { useCommentary } from "@/lib/useCommentary";
 import type { BotPersonality } from "@/lib/types";
 
@@ -16,8 +16,13 @@ const ME = "rep-1";
 
 export function DemoRoom() {
   // Opens with a full room so the demo is one click from a draft.
-  const draft = useLocalDraft("You", 5);
-  const { state, addBot, removeBot, reset } = draft;
+  //
+  // The player gets a real name rather than "You" because the announcer reads
+  // this name out loud, and "You gets Bright Harbor Schools" is not a sentence.
+  // Nothing on screen changes: the rail, the board and the results all
+  // substitute "You" for whichever seat is yours.
+  const draft = useLocalDraft("Casey Mora", 5);
+  const { state, addBot, removeBot, reset, skipToEnd } = draft;
   // Above the screen switch, so the final pick still gets a line.
   const commentaryPending = useCommentary(draft, true);
 
@@ -44,6 +49,23 @@ export function DemoRoom() {
             >
               No database
             </span>
+            {state.session.status === "live" && (
+              <button
+                type="button"
+                onClick={() => {
+                  stopAnnouncing();
+                  skipToEnd();
+                }}
+                title="Fill in the remaining picks and jump straight to the results"
+                className="rounded-lg px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em]"
+                style={{
+                  background: "var(--accent)",
+                  color: "var(--accent-ink)",
+                }}
+              >
+                Skip to results
+              </button>
+            )}
             {state.session.status !== "lobby" && (
               <button
                 type="button"

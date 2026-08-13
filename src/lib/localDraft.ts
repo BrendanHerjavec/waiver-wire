@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { LEAD_CATALOG } from "./leadCatalog";
-import { BOT_FILL_ORDER, BOT_NAMES } from "./bots";
+import { BOT_FILL_ORDER, BOT_NAMES, botDecide } from "./bots";
 import { analystLine } from "./analystLine";
 import { bestByFit } from "./fit";
 import { roundOf, snakePosition } from "./draft";
@@ -189,6 +189,8 @@ export interface UseLocalDraft extends UseDraft {
   addBot: (personality?: BotPersonality, fillTo?: number) => void;
   removeBot: (repId: string) => void;
   reset: () => void;
+  /** Fast-forward the rest of the draft. Demo only. */
+  skipToEnd: () => void;
 }
 
 export function useLocalDraft(hostName = "You", bots = 5): UseLocalDraft {
@@ -349,6 +351,8 @@ export function useLocalDraft(hostName = "You", bots = 5): UseLocalDraft {
             wasAuto: pick.was_auto,
             remaining: s.leads.filter((l) => !l.claimed_by),
             round: roundOf(pickNumber, s.session.roster_size),
+            pickNumber,
+            totalPicks: s.session.rounds * s.session.roster_size,
           }),
           created_at: new Date().toISOString(),
         });
@@ -356,6 +360,48 @@ export function useLocalDraft(hostName = "You", bots = 5): UseLocalDraft {
     },
     [mutate]
   );
+
+  /**
+   * Fast-forward the rest of the draft.
+   *
+   * For recording: play a handful of picks at full speed so the clock, the
+   * board thinning and the analyst are all on camera, then jump to the results
+   * rather than sitting through fifteen more.
+   *
+   * Bots decide with their usual personalities, so the final rosters look like
+   * a draft that actually happened rather than a list sorted by fit. The
+   * player's remaining slots go down as auto-picks, which is the truth — they
+   * did not choose them — and the desk describes them that way.
+   *
+   * The whole fast-forward is one state update, so the session flips to
+   * complete in the same commit. DraftRoom unmounts on that, taking the
+   * announcer with it, and the skipped picks are written up silently: the
+   * results transcript is complete, nobody has to listen to it.
+   */
+  const skipToEnd = useCallback(() => {
+    mutate((s) => {
+      // Bounded rather than while(true): a pick that cannot be applied would
+      // otherwise spin here forever with the tab frozen.
+      const total = s.session.roster_size * s.session.rounds;
+      for (let guard = 0; guard <= total && s.session.status === "live"; guard++) {
+        const pickNo = s.session.current_pick;
+        const position = snakePosition(pickNo, s.session.roster_size);
+        const rep = s.reps.find((r) => r.draft_position === position);
+        if (!rep) break;
+
+        const leadId =
+          rep.is_bot && rep.bot_personality
+            ? botDecide(
+                rep.bot_personality,
+                s.leads,
+                roundOf(pickNo, s.session.roster_size)
+              ).leadId
+            : bestByFit(s.leads)?.id ?? null;
+
+        if (!applyPick(s, rep.id, leadId, !rep.is_bot, pickNo).ok) break;
+      }
+    });
+  }, [mutate]);
 
   const reset = useCallback(() => {
     setState(freshState(hostName, bots));
@@ -383,6 +429,7 @@ export function useLocalDraft(hostName = "You", bots = 5): UseLocalDraft {
       addBot,
       removeBot,
       reset,
+      skipToEnd,
     }),
     [
       state,
@@ -396,6 +443,7 @@ export function useLocalDraft(hostName = "You", bots = 5): UseLocalDraft {
       addBot,
       removeBot,
       reset,
+      skipToEnd,
     ]
   );
 }

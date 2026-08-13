@@ -1,6 +1,7 @@
 "use client";
 
 import { FitBandRow } from "./FitBand";
+import { ProspectSprite } from "./ProspectSprite";
 import { IconKnown, IconUnknown, IconSeats, IconPin } from "./Icons";
 import { inkOn, initials, tint } from "@/lib/repColors";
 import type { Lead, Rep } from "@/lib/types";
@@ -110,6 +111,9 @@ export function LeadCard({
 
       {/* header */}
       <div className="flex items-start gap-2 px-3.5 pt-3.5">
+        {/* The prospect. Wears the claiming rep's colours once drafted. */}
+        <ProspectSprite seed={lead.company} jersey={stripe} jitter />
+
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             {rank !== undefined && !claimed && (
